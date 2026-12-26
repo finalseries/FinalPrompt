@@ -1,0 +1,64 @@
+# Which models each lab had out on a given day. Dates come from the lab's own changelog (source).
+# The first line of a lab is the one shown next to every prompt. Add new releases at the end of a line.
+# Grok 4.3 is the one date without an official source; xAI's notes do not list it. No prompt here is that old.
+
+- lab: Claude
+  source: https://platform.claude.com/docs/en/release-notes/overview
+  lines:
+    -
+      - { date: "2026-05-28", name: Opus 4.8 }
+      - { date: "2026-07-24", name: Opus 5 }
+      - { date: "2026-09-22", name: Opus 5.5 }
+      - { date: "2026-12-21", name: Opus 5.6 }
+    -
+      - { date: "2026-06-09", name: Fable 5 }
+      - { date: "2026-09-01", name: Fable 5.1 }
+      - { date: "2026-11-09", name: Fable 5.2 }
+    -
+      - { date: "2026-06-30", name: Sonnet 5 }
+      - { date: "2026-09-28", name: Sonnet 5.5 }
+      - { date: "2026-12-21", name: Sonnet 5.6 }
+- lab: GPT
+  source: https://developers.openai.com/api/docs/changelog
+  lines:
+    -
+      - { date: "2026-04-24", name: GPT-5.5 }
+      - { date: "2026-07-09", name: GPT-5.6 Sol }
+      - { date: "2026-09-03", name: GPT-6 Astra }
+      - { date: "2026-11-17", name: GPT-6.2 Astra }
+      - { date: "2026-12-11", name: GPT-6.3 Astra }
+    -
+      - { date: "2026-09-22", name: GPT-6 Sol }
+      - { date: "2026-09-29", name: GPT-6.1 Sol }
+      - { date: "2026-11-17", name: GPT-6.2 Sol }
+    -
+      - { date: "2026-07-09", name: GPT-5.6 Terra }
+      - { date: "2026-10-26", name: GPT-6.1 Terra }
+    -
+      - { date: "2026-07-09", name: GPT-5.6 Luna }
+      - { date: "2026-09-22", name: GPT-6 Luna }
+- lab: Gemini
+  source: https://aistudio.google.com/docs/changelog
+  lines:
+    -
+      - { date: "2026-02-19", name: Gemini 3.1 Pro Preview }
+      - { date: "2026-10-13", name: Gemini 4 Argon }
+      - { date: "2026-11-10", name: Gemini Carbon }
+    -
+      - { date: "2026-11-18", name: Gemini Neon }
+    -
+      - { date: "2026-11-12", name: Gemini Hydrogen }
+      - { date: "2026-12-18", name: Gemini Helium }
+    -
+      - { date: "2026-05-19", name: Gemini 3.5 Flash }
+      - { date: "2026-07-21", name: Gemini 3.6 Flash }
+      - { date: "2026-08-13", name: Gemini 3.7 Flash }
+      - { date: "2026-09-02", name: Gemini 3.8 Flash }
+- lab: Grok
+  source: https://docs.grok.com/developers/release-notes
+  lines:
+    -
+      - { date: "2026-04-30", name: Grok 4.3 }
+      - { date: "2026-07-08", name: Grok 4.5 }
+      - { date: "2026-08-12", name: Grok 4.6 }
+      - { date: "2026-09-21", name: Grok 4.7 }

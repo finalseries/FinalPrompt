@@ -2,24 +2,18 @@
 const normalize = (text) => text.normalize("NFKC").toLowerCase();
 
 /**
- * Every word must appear somewhere. Matches in the title come first, then tags and summary, then the text.
+ * Every word must appear in the author, the title or the text. Matches near the front of that list come first.
  *
- * @template {{ title: string, summary: string, tags: string[], author: string, body: string }} T
+ * @template {{ handle: string, name: string, title: string, body: string }} T
  * @param {T[]} prompts
  * @param {string} query
- * @param {string | null} [tag]
  * @returns {T[]}
  */
-export function searchPrompts(prompts, query, tag = null) {
+export function searchPrompts(prompts, query) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   return prompts
-    .filter((prompt) => !tag || prompt.tags.includes(tag))
     .map((prompt) => {
-      const fields = [
-        prompt.title,
-        `${prompt.tags.join(" ")} ${prompt.summary}`,
-        `${prompt.author} ${prompt.body}`,
-      ].map(normalize);
+      const fields = [`@${prompt.handle} ${prompt.name}`, prompt.title, prompt.body].map(normalize);
       const ranks = words.map((word) => fields.findIndex((field) => field.includes(word)));
       return { prompt, found: !ranks.includes(-1), rank: ranks.reduce((sum, rank) => sum + rank, 0) };
     })

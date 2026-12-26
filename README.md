@@ -1,8 +1,12 @@
 # FinalPrompt
 
-An open library of prompts that are easy to find and copy. Search, fill in the variables, press Enter.
+Prompts that people shared on X, ready to copy. Each one shows who wrote it, when, how long ago that was, and which AI models were current that day.
 
-Each prompt is one Markdown file in `prompts/`. The website is built from those files; there is no database.
+- `prompts/`: one Markdown file per prompt
+- `people/`: one file per author
+- `models.yml`: release dates of AI models
+
+The website is built from those files; there is no database.
 
 ## Add a prompt
 
@@ -24,4 +28,4 @@ A push to `main` publishes the site on GitHub Pages (`.github/workflows/deploy.y
 
 The code and documentation are licensed under [Apache-2.0](LICENSE).
 
-Each prompt keeps its own license. The `license`, `license_url`, `author` and `source_url` fields at the top of its file say which one applies and who wrote it.
+That license does not cover the files in `prompts/` or `public/avatars/`. They belong to the people who made them, and every prompt links to the original post. If one is yours and you want it removed, open an issue.

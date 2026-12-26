@@ -1,47 +1,60 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { modelsAt } from "../src/lib/models.js";
+import { elapsed, parsePostUrl } from "../src/lib/post.js";
 import { searchPrompts } from "../src/lib/search.js";
-import { render, segments } from "../src/lib/template.js";
 
-test("splits a prompt into text and variables", () => {
-  assert.deepEqual(segments("Hi {{name}}, {{name}}!", { name: "Ann" }), [
-    { text: "Hi " },
-    { text: "Ann", name: "name" },
-    { text: ", " },
-    { text: "Ann", name: "name" },
-    { text: "!" },
+test("reads the author and the time from a post address", () => {
+  assert.deepEqual(parsePostUrl("https://x.com/Theo/status/2136193762397438207"), {
+    handle: "theo",
+    id: "2136193762397438207",
+    published: "2026-12-24T20:14:16.173Z",
+  });
+  assert.equal(parsePostUrl("https://x.com/theo"), null);
+  assert.equal(parsePostUrl(undefined), null);
+});
+
+test("says how long ago a post was made", () => {
+  const start = "2026-01-01T00:00:00.000Z";
+  const after = (days) => elapsed(start, Date.parse(start) + days * 86_400_000);
+  assert.equal(after(-1), "剛剛");
+  assert.equal(after(0.5 / 24), "30 分鐘前");
+  assert.equal(after(0.99), "23 小時前");
+  assert.equal(after(1), "1 天前");
+  assert.equal(after(59), "59 天前");
+  assert.equal(after(61), "2 個月前");
+  assert.equal(after(800), "2 年前");
+});
+
+test("finds the models of the day and their successors", () => {
+  const labs = [
+    {
+      lab: "Claude",
+      source: "https://example.com",
+      lines: [
+        [
+          { date: "2026-09-22", name: "Opus 5.5" },
+          { date: "2026-12-21", name: "Opus 5.6" },
+        ],
+        [{ date: "2026-11-09", name: "Fable 5.2" }],
+      ],
+    },
+  ];
+  const on = (day) => modelsAt(labs, `${day}T12:00:00.000Z`)[0].models;
+  assert.deepEqual(on("2026-09-21"), []);
+  assert.deepEqual(on("2026-10-16"), [{ then: "Opus 5.5", now: "Opus 5.6" }]);
+  assert.deepEqual(on("2026-12-21"), [
+    { then: "Opus 5.6", now: "Opus 5.6" },
+    { then: "Fable 5.2", now: "Fable 5.2" },
   ]);
 });
 
-test("does not expand placeholders inside a value", () => {
-  assert.equal(render("{{a}} {{b}}", { a: "{{b}} $&", b: "x" }), "{{b}} $& x");
-});
-
-const prompt = (title, extra = {}) => ({
-  title,
-  summary: "",
-  tags: ["other"],
-  author: "someone",
-  body: "",
-  ...extra,
-});
-const library = [
-  prompt("Code review", { body: "translate nothing" }),
-  prompt("Helper", { tags: ["translate"] }),
-  prompt("Translate 翻譯"),
-];
-const titles = (...args) => searchPrompts(library, ...args).map((result) => result.title);
-
-test("ranks title matches before tags and text", () => {
-  assert.deepEqual(titles("TRANSLATE"), ["Translate 翻譯", "Helper", "Code review"]);
-});
-
-test("needs every word and keeps the order without a query", () => {
-  assert.deepEqual(titles("translate 翻譯"), ["Translate 翻譯"]);
-  assert.deepEqual(titles("missing"), []);
-  assert.deepEqual(titles(" "), ["Code review", "Helper", "Translate 翻譯"]);
-});
-
-test("filters by tag", () => {
-  assert.deepEqual(titles("", "translate"), ["Helper"]);
+test("searches authors first, then titles, then text", () => {
+  const prompt = (handle, title, body) => ({ handle, name: handle, title, body });
+  const library = [prompt("a", "x", "about theo"), prompt("b", "theo said", ""), prompt("theo", "CI", "fast")];
+  const handles = (query) => searchPrompts(library, query).map((result) => result.handle);
+  assert.deepEqual(handles("THEO"), ["theo", "b", "a"]);
+  assert.deepEqual(handles("theo fast"), ["theo"]);
+  assert.deepEqual(handles("nothing"), []);
+  assert.deepEqual(handles(""), ["a", "b", "theo"]);
 });

@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 
+// Set by the deploy workflow: empty on a custom domain, /FinalPrompt on github.io.
+const basePath = process.env.BASE_PATH ?? "";
+
 const nextConfig: NextConfig = {
   output: "export",
-  // Set by the deploy workflow: empty on a custom domain, /FinalPrompt on github.io.
-  basePath: process.env.BASE_PATH || undefined,
+  basePath: basePath || undefined,
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   trailingSlash: true,
   images: { unoptimized: true },
   // AGENTS.md is the contract for agents that add prompts.
