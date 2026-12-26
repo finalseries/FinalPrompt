@@ -5,7 +5,9 @@ import type { Person } from "@/lib/library";
 import { avatarUrl } from "@/lib/site";
 
 /** The avatar, with the person's own words set across it. The letters carry the picture at full strength. */
-export function Portrait({ person, words, className }: { person: Person; words: string; className?: string }) {
+type Props = { person: Person; words: string; lit: boolean; className?: string };
+
+export function Portrait({ person, words, lit, className }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const { handle, focus, strength } = person;
   const src = avatarUrl(handle);
@@ -66,6 +68,12 @@ export function Portrait({ person, words, className }: { person: Person; words: 
       observer.disconnect();
     };
   }, [src, words, focusX, focusY, strength]);
+
+  // Someone just copied these words.
+  useEffect(() => {
+    if (!lit || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    canvas.current?.animate([{ filter: "brightness(2.4)" }, { filter: "none" }], { duration: 1800, easing: "ease-out" });
+  }, [lit, words]);
 
   return (
     <div aria-hidden className={className}>
