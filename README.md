@@ -24,6 +24,21 @@ pnpm build   # writes the finished site to out/
 
 A push to `main` publishes the site on GitHub Pages (`.github/workflows/deploy.yml`).
 
+## Copy counter
+
+`counter/` is a small server that counts copies and tells every open page about them. The website works without it and then shows no numbers.
+
+```sh
+docker build -f counter/Dockerfile -t finalprompt-counter .
+docker run -p 3000:3000 -v copies:/data -e ORIGINS=https://finalseries.github.io finalprompt-counter
+```
+
+- `ORIGINS`: the websites that may count copies, separated by commas
+- `/data`: the database; keep it on a volume
+- Run it behind Cloudflare, which passes on the address of the visitor. A visitor counts once per prompt per day. The address itself is not stored, only a salted hash that is deleted the next day.
+
+Set the repository variable `COUNTER_URL` to the address of the server, then run the deploy workflow.
+
 ## License
 
 The code and documentation are licensed under [Apache-2.0](LICENSE).

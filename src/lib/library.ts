@@ -14,6 +14,8 @@ export type Person = {
 
 export type Prompt = {
   slug: string;
+  /** The id of the post on X. */
+  id: string;
   handle: string;
   name: string;
   title: string;

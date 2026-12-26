@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "cn";
+import { useCopies } from "@/lib/copies";
 import type { Person, Prompt } from "@/lib/library";
 import { avatarUrl, REPO_URL, text } from "@/lib/site";
 import { Age, PublishedDay } from "./age";
 import { ModelLine } from "./model-line";
 import { Portrait } from "./portrait";
 import { PromptItem } from "./prompt-item";
+import { RollingNumber } from "./rolling-number";
 import { SearchDialog } from "./search-dialog";
 
 const flow = (body: string) => `${body.replace(/\s+/g, " ")} `;
@@ -25,10 +28,16 @@ export function Stage({ person, people, prompts }: { person: Person; people: Per
   );
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const [pointed, setPointed] = useState<string | null>(null);
+  const { counts, latest } = useCopies();
+  const copied = prompts.find((prompt) => prompt.id === latest);
+  const total = prompts.reduce((sum, prompt) => sum + (counts[prompt.id] ?? 0), 0);
+  // A prompt someone just copied lights up the portrait, whatever the pointer is on.
+  const lit = copied?.handle === handle ? copied.slug : null;
+  const spokenSlug = lit ?? pointed;
   const words = useMemo(() => {
-    const spoken = own.filter((prompt) => prompt.slug === pointed);
+    const spoken = own.filter((prompt) => prompt.slug === spokenSlug);
     return (spoken.length ? spoken : own).map((prompt) => flow(prompt.body)).join("");
-  }, [own, pointed]);
+  }, [own, spokenSlug]);
 
   const open = (slug: string) => setOpened((all) => new Set(all).add(slug));
   const toggle = (slug: string) =>
@@ -72,16 +81,30 @@ export function Stage({ person, people, prompts }: { person: Person; people: Per
       <Portrait
         person={person}
         words={words}
+        lit={lit !== null}
         className="absolute inset-x-0 top-0 h-[36dvh] [mask-image:linear-gradient(#000_62%,transparent)] md:fixed md:inset-y-0 md:right-auto md:h-dvh md:w-[42vw] md:[mask-image:linear-gradient(90deg,#000_78%,transparent)]"
       />
       <div className="relative flex min-h-dvh flex-col px-4.5 pb-10 md:ml-[42vw] md:pr-[4vw] md:pl-[3vw]">
         <header className="z-10 flex items-center gap-2 py-3 md:sticky md:top-0 md:bg-background md:py-5 md:transition-colors md:duration-500">
-          <Link
-            href="/"
-            className="mr-auto rounded-full bg-background/80 px-2.5 py-1 text-[1.05rem] font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring md:bg-transparent md:px-0"
-          >
-            FinalPrompt
-          </Link>
+          <div className="mr-auto flex items-baseline gap-3 rounded-full bg-background/80 px-3 py-1 whitespace-nowrap md:bg-transparent md:px-0">
+            <Link
+              href="/"
+              className="rounded-sm text-[1.05rem] font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring"
+            >
+              FinalPrompt
+            </Link>
+            {total > 0 && (
+              <span
+                className={cn(
+                  "text-sm transition-colors duration-700 md:text-base",
+                  copied ? "text-accent" : "text-muted-foreground",
+                )}
+              >
+                <span className="max-md:sr-only">{text.copiedInAll} </span>
+                <RollingNumber value={total} /> {text.times}
+              </span>
+            )}
+          </div>
           <SearchDialog prompts={prompts} onPick={(prompt) => open(prompt.slug)} />
           <nav aria-label={text.people} className="flex min-w-0 gap-3 overflow-x-auto p-2 [scrollbar-width:none]">
             {people.map((other) => (
@@ -91,7 +114,8 @@ export function Stage({ person, people, prompts }: { person: Person; people: Per
                 href={`/${other.handle}/`}
                 aria-current={other.handle === handle ? "page" : undefined}
                 title={`@${other.handle}`}
-                className="size-11 shrink-0 rounded-full outline-none transition-opacity not-aria-[current]:opacity-60 hover:opacity-100 focus-visible:ring-3 focus-visible:ring-ring aria-[current]:ring-3 aria-[current]:ring-accent aria-[current]:ring-offset-3 aria-[current]:ring-offset-background"
+                data-lit={copied?.handle === other.handle || undefined}
+                className="size-11 shrink-0 rounded-full outline-none transition duration-500 not-aria-[current]:opacity-60 hover:opacity-100 data-lit:scale-115 data-lit:opacity-100 motion-reduce:data-lit:scale-100 focus-visible:ring-3 focus-visible:ring-ring aria-[current]:ring-3 aria-[current]:ring-accent aria-[current]:ring-offset-3 aria-[current]:ring-offset-background"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
                 <img src={avatarUrl(other.handle)} alt={`@${other.handle}`} className="size-full rounded-full" />
@@ -104,14 +128,12 @@ export function Stage({ person, people, prompts }: { person: Person; people: Per
             <h1 className="text-[min(20vw,6rem)] leading-[0.86] font-bold tracking-[-0.03em] break-words [font-stretch:75%] md:text-[clamp(4rem,8vw,9.5rem)]">
               {handle}
             </h1>
-            <a
-              href={`https://x.com/${handle}`}
-              target="_blank"
-              rel="noreferrer"
-              className="link mt-5 inline-block md:mt-7 text-muted-foreground"
-            >
-              {person.name}
-            </a>
+            <p className="mt-5 text-muted-foreground md:mt-7">
+              <a href={`https://x.com/${handle}`} target="_blank" rel="noreferrer" className="link">
+                {person.name}
+              </a>
+              <span className="ml-4">{text.promptCount(own.length)}</span>
+            </p>
           </div>
           <div onMouseLeave={() => setPointed(null)}>
             {days.map(([first, ...rest]) => (
@@ -130,6 +152,8 @@ export function Stage({ person, people, prompts }: { person: Person; people: Per
                     <PromptItem
                       key={prompt.slug}
                       prompt={prompt}
+                      copies={counts[prompt.id] ?? 0}
+                      lit={lit === prompt.slug}
                       open={opened.has(prompt.slug)}
                       onToggle={() => toggle(prompt.slug)}
                       onPoint={() => setPointed(prompt.slug)}
