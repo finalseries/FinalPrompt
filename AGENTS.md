@@ -1,6 +1,10 @@
+# FinalPrompt
+
+This public repository holds the prompts (`prompts/`) and the website that shows them (`src/`).
+
 # Adding a prompt
 
-This public repository holds the prompts for FinalPrompt. You add one prompt per pull request. A person reviews and merges it.
+You add one prompt per pull request. A person reviews and merges it.
 
 ## Rules
 
@@ -38,6 +42,13 @@ The prompt, with {{topic}} where the user fills in their own text.
 
 ## Before you open the pull request
 
-Run `npm ci --ignore-scripts`, then `npm run check`. Both must pass.
+Run `pnpm install --frozen-lockfile --ignore-scripts`, then `pnpm check`. Both must pass.
 
 The pull request title is `Add prompt: <title>`. The body gives the source URL, links the page that states the license, and lists anything you were unsure about.
+
+# Working on the website
+
+- Next.js static export, Tailwind and shadcn/ui (`base-nova`). Read the guide for the installed Next.js version in `node_modules/next/dist/docs/` before changing how pages are built.
+- All interface text is in `src/lib/site.ts`.
+- `scripts/validate.mjs` and the website read prompts with the same code. A field added to the format has to be added to the validator, to the `Prompt` type in `src/lib/prompts.ts` and to this file.
+- Run `pnpm test`, `pnpm check`, `pnpm lint`, `pnpm typecheck` and `pnpm build` before opening a pull request.

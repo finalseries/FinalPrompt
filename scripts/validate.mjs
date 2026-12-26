@@ -2,22 +2,18 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
+import { PLACEHOLDER, render } from "../src/lib/template.js";
 
 const REQUIRED = ["title", "summary", "tags", "source_url", "author", "license", "license_url"];
 const ALLOWED = new Set([...REQUIRED, "variables"]);
 const LICENSES = new Set(["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0"]);
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const PLACEHOLDER = /\{\{([a-z][a-z0-9_]*)\}\}/g;
 const MAX_BYTES = 64 * 1024;
 
 export function parsePrompt(text) {
   const match = /^---\n([\s\S]*?)\n---\n\n?([\s\S]*)$/.exec(text.replaceAll("\r\n", "\n"));
   if (!match) throw new Error("must start with YAML frontmatter between --- lines");
   return { meta: parse(match[1]) ?? {}, body: match[2].replace(/\n$/, "") };
-}
-
-export function render(body, values) {
-  return body.replace(PLACEHOLDER, (whole, name) => values[name] ?? whole);
 }
 
 export function validatePrompt(fileName, text) {

@@ -3,7 +3,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { parsePrompt, render, validateAll, validatePrompt } from "../scripts/validate.mjs";
+import { parsePrompt, validateAll, validatePrompt } from "../scripts/validate.mjs";
+import { render } from "../src/lib/template.js";
 
 const good = `---
 title: Translator
