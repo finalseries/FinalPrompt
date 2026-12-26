@@ -1,57 +1,52 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import test from "node:test";
-import { parsePrompt, render, validateAll, validatePrompt } from "../scripts/validate.mjs";
+import { loadLibrary, validateModels, validatePerson, validatePrompt } from "../scripts/validate.mjs";
 
-const good = `---
-title: Translator
-summary: Translates text.
-tags: [translation]
-source_url: https://example.com/p
-author: someone
-license: CC0-1.0
-license_url: https://example.com/license
-variables:
-  - name: text
-    default: hello
+const prompt = `---
+title: Kill slop
+url: https://x.com/theo/status/2136193762397438207
 ---
 
-Translate "{{text}}"
+Find it.
 `;
+const promptErrors = (text, file = "kill-slop.md") => validatePrompt(file, text, ["theo"]).join("\n");
 
-test("accepts a valid prompt and restores the original from defaults", () => {
-  assert.deepEqual(validatePrompt("translator.md", good), []);
-  assert.equal(render(parsePrompt(good).body, { text: "hello" }), 'Translate "hello"');
+test("the library in this repository is valid", () => {
+  assert.deepEqual(loadLibrary(process.cwd()).problems, []);
 });
 
-for (const [name, file, text, expected] of [
-  ["bad file name", "Bad Name.md", good, /kebab-case/],
-  ["no frontmatter", "a.md", "hi", /frontmatter/],
-  ["missing author", "a.md", good.replace("author: someone\n", ""), /author/],
-  ["http source", "a.md", good.replace("https://example.com/p", "http://example.com/p"), /source_url must be an https/],
-  ["unknown license", "a.md", good.replace("CC0-1.0", "unknown"), /license must be one of/],
-  ["missing license link", "a.md", good.replace(/license_url.*\n/, ""), /license_url/],
-  [
-    "unknown author on a licence that needs credit",
-    "a.md",
-    good.replace("someone", "unknown").replace("CC0-1.0", "MIT"),
-    /author can be unknown/,
-  ],
-  ["unknown field", "a.md", good.replace("title:", "status: x\ntitle:"), /unknown field/],
-  ["undeclared variable", "a.md", good.replace("{{text}}", "{{text}} {{other}}"), /not declared/],
-  ["unused variable", "a.md", good.replace("{{text}}", "x"), /never used/],
-])
-  test(`rejects ${name}`, () => assert.match(validatePrompt(file, text).join("\n"), expected));
+test("accepts a prompt with and without a license", () => {
+  assert.equal(promptErrors(prompt), "");
+  assert.equal(promptErrors(prompt.replace("\n---\n\n", "\nlicense: MIT\nlicense_url: https://example.com/l\n---\n\n")), "");
+});
 
-test("rejects the same prompt under another name", () => {
-  const directory = mkdtempSync(join(tmpdir(), "finalprompt-"));
-  try {
-    writeFileSync(join(directory, "a.md"), good);
-    writeFileSync(join(directory, "b.md"), good);
-    assert.deepEqual(validateAll(directory), ["b.md: same prompt as a.md"]);
-  } finally {
-    rmSync(directory, { recursive: true });
-  }
+for (const [name, text, expected, file] of [
+  ["a bad file name", prompt, /kebab-case/, "Kill Slop.md"],
+  ["missing frontmatter", "hi", /frontmatter/],
+  ["a missing title", prompt.replace("title: Kill slop\n", ""), /title/],
+  ["another site", prompt.replace("x.com", "example.com"), /url must look like/],
+  ["an unknown person", prompt.replace("/theo/", "/nobody/"), /people\/nobody\.yml is missing/],
+  ["an unknown field", prompt.replace("title:", "tags: x\ntitle:"), /unknown field: tags/],
+  ["a license without a link", prompt.replace("title:", "license: MIT\ntitle:"), /license needs/],
+  ["an empty prompt", prompt.replace("Find it.", ""), /empty/],
+])
+  test(`rejects ${name}`, () => assert.match(promptErrors(text, file), expected));
+
+const person = { name: "Theo", ground: "#0d0f12", ink: "#f3ece4", accent: "#f2a65a", focus: [50, 40], strength: 0.4 };
+
+test("checks that a person's colours can be read", () => {
+  assert.deepEqual(validatePerson("theo.yml", person, true), []);
+  assert.match(validatePerson("theo.yml", { ...person, accent: "#333333" }, true).join(), /accent needs a contrast/);
+  assert.match(validatePerson("theo.yml", { ...person, ground: "red;}" }, true).join(), /ground must be a colour/);
+  assert.match(validatePerson("theo.yml", person, false).join(), /avatar/);
+});
+
+test("model releases must be in order", () => {
+  const line = [
+    { date: "2026-09-22", name: "Opus 5.5" },
+    { date: "2026-12-21", name: "Opus 5.6" },
+  ];
+  const lab = { lab: "Claude", source: "https://example.com", lines: [line] };
+  assert.deepEqual(validateModels([lab]), []);
+  assert.match(validateModels([{ ...lab, lines: [line.toReversed()] }]).join(), /oldest to newest/);
 });

@@ -1,13 +1,39 @@
 {
   "name": "finalprompt",
+  "description": "An open library of prompts that are easy to find and copy",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
     "check": "node scripts/validate.mjs",
-    "test": "node --test"
+    "lint": "eslint",
+    "test": "node --test",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "class-variance-authority": "^0.7.1",
+    "cmdk": "^1.1.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shadcn": "^4.24.1",
+    "tw-animate-css": "^1.5.0",
     "yaml": "^2.8.0"
-  }
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "packageManager": "pnpm@12.23.0"
 }

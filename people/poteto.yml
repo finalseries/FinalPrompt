@@ -1,0 +1,8 @@
+name: lauren
+# The page takes these colours while this person is open.
+ground: "#bfe4f7"
+ink: "#2a1016"
+accent: "#8a1f42"
+# Which part of the avatar stays in view when it is cropped, and how strongly it shows behind the letters.
+focus: [42, 50]
+strength: 0.78

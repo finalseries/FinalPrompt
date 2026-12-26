@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --font-sans: var(--font-latin), "Segoe UI", "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  --font-mono: var(--font-letters), Consolas, monospace;
+  --color-background: var(--ground);
+  --color-foreground: var(--ink);
+  --color-popover: var(--ground);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--ground);
+  --color-accent: var(--hot);
+  --color-accent-foreground: var(--ground);
+  --color-muted: color-mix(in oklab, var(--ink) 12%, var(--ground));
+  --color-muted-foreground: color-mix(in oklab, var(--ink) 74%, var(--ground));
+  --color-border: color-mix(in oklab, var(--ink) 22%, var(--ground));
+  --color-input: var(--color-border);
+  --color-ring: var(--hot);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+}
+
+/* Every page sets these three to the colours of the person on it. */
+:root {
+  --ground: #0d0f12;
+  --ink: #f3ece4;
+  --hot: #f2a65a;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-background text-foreground transition-colors duration-500 motion-reduce:transition-none;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--hot);
+    color: var(--ground);
+  }
+}
+
+@utility link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 4px;
+  border-radius: 2px;
+  outline: none;
+  &:hover {
+    text-decoration-color: currentcolor;
+  }
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--hot);
+  }
+}
