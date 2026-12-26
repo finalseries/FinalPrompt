@@ -14,7 +14,7 @@ export const text = {
   openPost: "在 X 上看原文",
   then: "當時",
   modelsThen: "發佈當天的模型",
-  replacedBy: "現在是",
+  nowIs: (name: string) => `現在是 ${name}`,
   search: "搜尋",
   searchTitle: "搜尋所有 prompt",
   searchHint: "人名、標題或內文",

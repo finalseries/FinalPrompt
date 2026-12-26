@@ -1,4 +1,3 @@
-import { ArrowRightIcon } from "lucide-react";
 import { cn } from "cn";
 import type { LabModels } from "@/lib/models";
 import { text } from "@/lib/site";
@@ -6,25 +5,24 @@ import { text } from "@/lib/site";
 function Model({ then, now }: { then: string; now: string }) {
   if (then === now) return <span className="whitespace-nowrap">{then}</span>;
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap">
-      <span className="text-muted-foreground">{then}</span>
-      <ArrowRightIcon role="img" aria-label={text.replacedBy} className="size-3 text-muted-foreground" />
-      <span className="text-accent">{now}</span>
-    </span>
+    <>
+      <span className="whitespace-nowrap">{then}</span>
+      <span className="block text-muted-foreground">{text.nowIs(now)}</span>
+    </>
   );
 }
 
-/** The leading model of each lab on the day of the post, and its successor if there is one by now. */
+/** The leading model of each lab on the day of the post. */
 export function ModelLine({ labs, className }: { labs: LabModels[]; className?: string }) {
   return (
     <ul aria-label={text.modelsThen} className={cn("flex flex-wrap gap-x-5 gap-y-1", className)}>
       <li aria-hidden className="-mr-2 text-muted-foreground">{text.then}</li>
-      {labs.map(({ lab, models }) => models[0] && <li key={lab}><Model {...models[0]} /></li>)}
+      {labs.map(({ lab, models }) => models[0] && <li key={lab}>{models[0].then}</li>)}
     </ul>
   );
 }
 
-/** Every model line of each lab on that day. */
+/** Every model line of each lab on that day, and its successor if there is one by now. */
 export function ModelTable({ labs }: { labs: LabModels[] }) {
   return (
     <section>
