@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
 import { useCopies } from "@/lib/copies";
 import type { Person, Prompt } from "@/lib/library";
@@ -106,7 +106,7 @@ export function Stage({ person, people, prompts }: { person: Person; people: Per
             )}
           </div>
           <SearchDialog prompts={prompts} onPick={(prompt) => open(prompt.slug)} />
-          <nav aria-label={text.people} className="flex min-w-0 gap-3 overflow-x-auto p-2 [scrollbar-width:none]">
+          <nav aria-label={text.people} className="flex min-w-0 gap-3 overflow-x-auto scroll-px-2 p-2 [scrollbar-width:none]">
             {people.map((other) => (
               <Link
                 key={other.handle}
@@ -125,7 +125,11 @@ export function Stage({ person, people, prompts }: { person: Person; people: Per
         </header>
         <main className="flex-1">
           <div className="pt-[calc(36dvh-9rem)] pb-5 md:pt-[1vh] md:pb-6">
-            <h1 className="text-[min(20vw,6rem)] leading-[0.86] font-bold tracking-[-0.03em] break-words [font-stretch:75%] md:text-[clamp(4rem,8vw,9.5rem)]">
+            {/* Long handles get smaller letters, so that they stay on one line. */}
+            <h1
+              style={{ "--letters": handle.length } as CSSProperties}
+              className="text-[min(20vw,6rem,200vw/var(--letters))] leading-[0.86] font-bold tracking-[-0.03em] break-words [font-stretch:75%] md:text-[min(clamp(4rem,8vw,9.5rem),100vw/var(--letters))]"
+            >
               {handle}
             </h1>
             <p className="mt-5 text-muted-foreground md:mt-7">
