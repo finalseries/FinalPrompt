@@ -1,0 +1,6 @@
+name: DHH
+ground: "#bfe3d3"
+ink: "#1f110b"
+accent: "#6a3220"
+focus: [50, 45]
+strength: 0.70
