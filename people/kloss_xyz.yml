@@ -1,0 +1,6 @@
+name: klöss
+ground: "#15110b"
+ink: "#f4ecda"
+accent: "#ef8a3c"
+focus: [50, 45]
+strength: 0.45
