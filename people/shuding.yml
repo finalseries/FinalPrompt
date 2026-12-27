@@ -1,0 +1,6 @@
+name: Shu
+ground: "#eef7fb"
+ink: "#0c1408"
+accent: "#b3121f"
+focus: [50, 50]
+strength: 0.70
