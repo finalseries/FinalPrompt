@@ -1,0 +1,6 @@
+name: Kit Langton
+ground: "#1a2410"
+ink: "#f3f0e4"
+accent: "#e07070"
+focus: [50, 42]
+strength: 0.48
