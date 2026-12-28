@@ -1,0 +1,6 @@
+name: Vox
+ground: "#e8d7c6"
+ink: "#2a1c14"
+accent: "#6b3f28"
+focus: [50, 38]
+strength: 0.70
