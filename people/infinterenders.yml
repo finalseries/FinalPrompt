@@ -1,0 +1,6 @@
+name: Render
+ground: "#e8f0fa"
+ink: "#1a1420"
+accent: "#b4232a"
+focus: [52, 42]
+strength: 0.68
