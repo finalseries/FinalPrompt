@@ -1,0 +1,6 @@
+name: CyrilXBT
+ground: "#f2f0ea"
+ink: "#1a1a1a"
+accent: "#3a3a3a"
+focus: [50, 42]
+strength: 0.55
