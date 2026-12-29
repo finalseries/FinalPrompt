@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Set by the deploy workflow: empty on a custom domain, /FinalPrompt on github.io.
+// Set by the deploy workflow: empty on a custom domain, /finalprompt on github.io.
 const basePath = process.env.BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {

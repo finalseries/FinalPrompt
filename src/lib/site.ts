@@ -1,4 +1,4 @@
-export const REPO_URL = "https://github.com/finalseries/FinalPrompt";
+export const REPO_URL = "https://github.com/finalseries/finalprompt";
 
 /** Where copies are counted (counter/). Without it the website shows no numbers. */
 export const COUNTER_URL = process.env.NEXT_PUBLIC_COUNTER_URL ?? "";
